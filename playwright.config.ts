@@ -1,6 +1,7 @@
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import dotenv from "dotenv";
+import { BLOCKED_HOST_RULES } from "./utils/noise";
 
 const env = process.env.ENV || "prod";
 dotenv.config({ path: path.resolve(__dirname, `.env.${env}`) });
@@ -33,7 +34,7 @@ export default defineConfig({
 			args: [
 				"--blink-settings=imagesEnabled=false",
 				"--disable-remote-fonts",
-				"--host-resolver-rules=MAP mindbox.ru 127.0.0.1, MAP *.mindbox.ru 127.0.0.1, MAP mc.yandex.ru 127.0.0.1, MAP googletagmanager.com 127.0.0.1, MAP translate.google.com 127.0.0.1",
+				`--host-resolver-rules=${BLOCKED_HOST_RULES.map((host) => `MAP ${host} 127.0.0.1`).join(", ")}`,
 			],
 		},
 	},
@@ -48,7 +49,7 @@ export default defineConfig({
 		{
 			name: "mobile",
 			grep: /@mobile/,
-			use: { ...devices["iPhone 13"] },
+			use: { ...devices["Pixel 5"] },
 		},
 
 		// {

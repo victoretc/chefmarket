@@ -1,25 +1,23 @@
-import type { BrowserContext } from "@playwright/test";
-
-const NOISE_PATTERNS = [
-	/(^|\.)mindbox\.ru/,
-	/popmechanic/,
-	/mc\.yandex\.ru/,
-	/googletagmanager\.com/,
-	/translate\.google/,
+export const BLOCKED_HOST_RULES = [
+	"mindbox.ru",
+	"*.mindbox.ru",
+	"mc.yandex.ru",
+	"googletagmanager.com",
+	"translate.google.com",
 ];
 
-const HEAVY_RESOURCE_TYPES = ["font", "media", "image"];
+const BLOCKED_HOST_PATTERNS = [
+	/mindbox\.ru$/i,
+	/mc\.yandex\.ru$/i,
+	/googletagmanager\.com$/i,
+	/translate\.google\.com$/i,
+];
 
-export const blockNoise = async (context: BrowserContext) => {
-	await context.route("**/*", (route) => {
-		const request = route.request();
-		const url = request.url();
-		if (NOISE_PATTERNS.some((pattern) => pattern.test(url))) {
-			return route.abort();
-		}
-		if (HEAVY_RESOURCE_TYPES.includes(request.resourceType())) {
-			return route.abort();
-		}
-		return route.continue();
-	});
+export const isBlockedUrl = (url: string) => {
+	try {
+		const { hostname } = new URL(url);
+		return BLOCKED_HOST_PATTERNS.some((pattern) => pattern.test(hostname));
+	} catch {
+		return false;
+	}
 };

@@ -11,3 +11,5 @@ node_modules/
 /playwright/.auth/
 allure-results
 .playwright-mcp
+.scratch/
+.scratch-results/
