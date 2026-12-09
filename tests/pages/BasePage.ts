@@ -1,0 +1,7 @@
+import type { Page } from "@playwright/test";
+
+export abstract class BasePage {
+	constructor(public readonly page: Page) {}
+
+	abstract open(): Promise<void>;
+}

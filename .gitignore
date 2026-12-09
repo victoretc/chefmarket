@@ -1,0 +1,13 @@
+
+# Generated schema
+src/openapi-schema.json
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+allure-results
+.playwright-mcp
