@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Console Report</title>
+
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.5;
+    padding: 24px;
+}
+
+:root {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --border-color: #e2e8f0;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+    --debug: #8b5cf6;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --method-get: #10b981;
+    --method-post: #3b82f6;
+    --method-put: #f59e0b;
+    --method-delete: #ef4444;
+    --method-patch: #8b5cf6;
+    --method-options: #64748b;
+    --method-head: #f97316;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+
+</style>
+
+
+    <style>
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .stat-value.log { color: var(--text-primary); }
+        .stat-value.error { color: var(--error); }
+        .stat-value.warning { color: var(--warning); }
+        .stat-value.info { color: var(--info); }
+        .stat-value.debug { color: var(--debug); }
+
+        .logs-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .logs-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: #f1f5f9;
+        }
+
+        .logs-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .logs-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .log-type {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .log-type.log {
+            background: #f1f5f9;
+            color: var(--text-primary);
+        }
+        .log-type.error {
+            background: #fee2e2;
+            color: var(--error);
+        }
+        .log-type.warning {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+        .log-type.info {
+            background: #dbeafe;
+            color: var(--info);
+        }
+        .log-type.debug {
+            background: #f3e8ff;
+            color: var(--debug);
+        }
+
+        .log-content {
+            flex: 1;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .timestamp {
+            color: var(--text-secondary);
+            font-size: 12px;
+            min-width: 120px;
+            text-align: right;
+        }
+
+        .empty-state {
+            padding: 48px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-button {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-button:hover {
+            background: #f1f5f9;
+        }
+
+        .filter-button.active {
+            background: var(--text-primary);
+            color: white;
+            border-color: var(--text-primary);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .log-item {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .timestamp {
+                text-align: left;
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Console Report</h1>
+            <div class="subtitle">Generated: 09.12.2026, 16:44:41</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-title">Log Messages</div>
+                <div class="stat-value log">10</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">Errors</div>
+                <div class="stat-value error">4</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">Warnings</div>
+                <div class="stat-value warning">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">Info Messages</div>
+                <div class="stat-value info">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">Debug Messages</div>
+                <div class="stat-value debug">0</div>
+            </div>
+        </div>
+
+        <div class="logs-container">
+            <div class="logs-header">
+                <div class="logs-title">Console Messages</div>
+                <div class="filter-buttons">
+                    <button class="filter-button active" data-filter="all">All (14)</button>
+                    <button class="filter-button" data-filter="error">Errors (4)</button>
+                    <button class="filter-button" data-filter="warning">Warnings (0)</button>
+                    <button class="filter-button" data-filter="info">Info (0)</button>
+                    <button class="filter-button" data-filter="log">Logs (10)</button>
+                    <button class="filter-button" data-filter="debug">Debug (0)</button>
+                </div>
+            </div>
+
+            <div class="logs-list">
+                
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">Плагин ЯМ проверка метрики  undefined</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:1946237
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 2 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">Плагин ЯМ создание</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:1946303
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 1 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">Плагин ЯМ создан</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:1947271
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 1 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">флоктори создан</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:1959694
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 1 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">==MainL Version: 3.70.0</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:1879929
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 1 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="error">
+                            <div class="log-type error">
+                                error
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">Failed to load resource: net::ERR_CONNECTION_REFUSED</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://mc.yandex.ru/metrika/tag.js
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="error">
+                            <div class="log-type error">
+                                error
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">Failed to load resource: net::ERR_CONNECTION_REFUSED</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://api.mindbox.ru/scripts/v1/tracker.js
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="error">
+                            <div class="log-type error">
+                                error
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">Failed to load resource: net::ERR_CONNECTION_REFUSED</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://mc.yandex.ru/metrika/tag.js
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">TRACK-VISIT 1 {visitId: 823880459072, utmSource: direct, utmMedium: none} null null</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:815179
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 4 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">setGeolocation 1</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:5765
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 1 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">setGeolocation 2</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:5765
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 1 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="error">
+                            <div class="log-type error">
+                                error
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">Geolocation error 1 User denied Geolocation</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:5765
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 2 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">handleDaysServingsChanged menupage {days: 5, servings: 2, additionalPriceForOnePortion: 1078}</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:5765
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 2 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                        <div class="log-item" data-type="log">
+                            <div class="log-type log">
+                                log
+                            </div>
+                            <div class="log-content">
+                                <div class="log-text">this.setSelectedDishes newDishes [t, t, t, t, t]</div>
+
+                                
+                                <div class="log-location">
+                                    <strong>Location:</strong> https://www.chefmarket.ru/_nuxt/050e2ad.js:1:5765
+                                </div>
+                                
+
+                                
+                                <div class="log-page">
+                                    <strong>Page:</strong> https://www.chefmarket.ru/5dinners-original
+                                </div>
+                                
+
+                                
+                                <div class="log-args">
+                                    <strong>Arguments:</strong> 2 argument(s)
+                                </div>
+                                
+                            </div>
+                        </div>
+                    
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const filterButtons = document.querySelectorAll('.filter-button');
+            const logItems = document.querySelectorAll('.log-item');
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+
+                    logItems.forEach(item => {
+                        if (filter === 'all') {
+                            item.style.display = 'flex';
+                        } else {
+                            const type = item.getAttribute('data-type');
+                            item.style.display = type === filter ? 'flex' : 'none';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
