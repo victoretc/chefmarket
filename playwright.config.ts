@@ -29,6 +29,13 @@ export default defineConfig({
 		locale: "ru-RU",
 		viewport: { width: 1920, height: 1080 },
 		baseURL: process.env.BASE_URL,
+		launchOptions: {
+			args: [
+				"--blink-settings=imagesEnabled=false",
+				"--disable-remote-fonts",
+				"--host-resolver-rules=MAP mindbox.ru 127.0.0.1, MAP *.mindbox.ru 127.0.0.1, MAP mc.yandex.ru 127.0.0.1, MAP googletagmanager.com 127.0.0.1, MAP translate.google.com 127.0.0.1",
+			],
+		},
 	},
 
 	/* Configure projects for major browsers */
